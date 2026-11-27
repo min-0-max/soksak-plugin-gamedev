@@ -8,3 +8,4 @@
 - Adds the release build, which copies the 80 pinned skills unchanged into the maker folder and writes the group module (G2, G3).
 - Pins the core plugin API at tag v0.0.60, which exports the release file check, and checks the manifest and each carried skill (G4, G5).
 - Adds the isolation test of a session started with the maker folder, and the pack test of the release (G6, G7).
+- Removes the CI workflow copied from moai, which this repository does not run (G8).
