@@ -129,7 +129,7 @@ async function main(argv) {
     releaseFile = join(folder, basename(pin.url));
     writeFileSync(releaseFile, Buffer.from(await response.arrayBuffer()));
   }
-  buildRelease({ releaseFile, sha256: pin.sha256, version: pin.commit, out: args.out ?? ROOT });
+  buildRelease({ releaseFile, sha256: pin.sha256, version: pin.tag, out: args.out ?? ROOT });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

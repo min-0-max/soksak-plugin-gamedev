@@ -9,3 +9,4 @@
 - Pins the core plugin API at tag v0.0.60, which exports the release file check, and checks the manifest and each carried skill (G4, G5).
 - Adds the isolation test of a session started with the maker folder, and the pack test of the release (G6, G7).
 - Removes the CI workflow copied from moai, which this repository does not run (G8).
+- Pins the release tag v2.0.0 of the upstream repository, the latest release, in place of a commit of its main branch (G9).

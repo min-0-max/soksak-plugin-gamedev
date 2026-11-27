@@ -2,7 +2,7 @@
 
 [English](sources.md)
 
-이 플러그인은 `gamedev-skills/awesome-gamedev-agent-skills` 상류 저장소 하나의 스킬을 담습니다. 상류 저장소는 `release/upstream.json`에 커밋과 원본 릴리스 파일의 sha256으로 고정되어 있습니다. 릴리스 파일는 Apache License 2.0이며, 라이선스 본문은 `LICENSE`, 저작자 표시는 `NOTICE`입니다. 릴리스 빌드는 두 파일을 메이커 폴더에 `plugin/LICENSE`, `plugin/NOTICE`로 복사합니다.
+이 플러그인은 `gamedev-skills/awesome-gamedev-agent-skills` 상류 저장소 하나의 스킬을 담습니다. 상류 저장소는 `release/upstream.json`에 릴리스 태그 `v2.0.0`, codeload 주소와 원본 릴리스 파일의 sha256으로 고정되어 있습니다. 릴리스 파일은 Apache License 2.0이며, 라이선스 본문은 `LICENSE`, 저작자 표시는 `NOTICE`입니다. 릴리스 빌드는 두 파일을 메이커 폴더에 `plugin/LICENSE`, `plugin/NOTICE`로 복사합니다.
 
 ## 담는 것
 

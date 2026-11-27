@@ -2,7 +2,7 @@
 
 [한국어](sources.ko.md)
 
-This plugin carries the skills of one upstream repository, `gamedev-skills/awesome-gamedev-agent-skills`, pinned in `release/upstream.json` by commit and by the sha256 of its release file. The release file is licensed under the Apache License 2.0; its text is `LICENSE` and its attribution is `NOTICE`, and the release build copies both into the maker folder as `plugin/LICENSE` and `plugin/NOTICE`.
+This plugin carries the skills of one upstream repository, `gamedev-skills/awesome-gamedev-agent-skills`, pinned in `release/upstream.json` by the release tag `v2.0.0`, its codeload address and the sha256 of its release file. The release file is licensed under the Apache License 2.0; its text is `LICENSE` and its attribution is `NOTICE`, and the release build copies both into the maker folder as `plugin/LICENSE` and `plugin/NOTICE`.
 
 ## What is carried
 
