@@ -49,3 +49,8 @@ test("a session that creates a file outside the requested files and .gamedev fai
 test("a session may write its design notes under .gamedev", () => {
   assert.deepEqual(judgeSession({ ...passing, created: ["player.gd", ".gamedev/plan.md"] }), []);
 });
+
+test("the session check grants edit permission, since headless claude denies Write without it", () => {
+  const source = readFileSync(new URL("../scripts/check-session.mjs", import.meta.url), "utf8");
+  assert.match(source, /"--permission-mode", "acceptEdits"/);
+});

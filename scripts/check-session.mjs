@@ -111,9 +111,11 @@ function runCheck() {
   const projectBefore = listing(project);
 
   let result;
+  let transcriptPath;
   try {
     const run = spawnSync("claude", [
       "-p", REQUEST, "--agent", "game-director",
+      "--permission-mode", "acceptEdits",
       "--output-format", "stream-json", "--verbose", "--max-turns", "40",
       "--plugin-dir", MAKER, "--add-dir", MAKER,
     ], {
@@ -126,6 +128,9 @@ function runCheck() {
     if (run.error) throw new Error(`claude did not start: ${run.error.message}`);
     // The token never reaches the output of this check: any copy of it in the session output is replaced before it is read.
     const output = run.stdout.split(token).join("[masked]");
+    // The masked transcript is kept in the temporary folder, so a failed session can be read; the path is printed.
+    transcriptPath = join(mkdtempSync(join(tmpdir(), "gamedev-session-transcript-")), "session.jsonl");
+    writeFileSync(transcriptPath, output);
     const events = output.split("\n").filter(Boolean).map((line) => JSON.parse(line));
     const calls = events.filter((event) => event.type === "assistant").flatMap((event) => event.message.content.filter((part) => part.type === "tool_use"));
     const skillCalls = calls.filter((call) => call.name === "Skill").map((call) => call.input.skill);
@@ -146,6 +151,7 @@ function runCheck() {
     configFiles: result.configFiles,
     makerChanged: digest(MAKER) !== makerBefore,
   });
+  process.stdout.write(`transcript: ${transcriptPath}\n`);
   process.stdout.write(`skill calls: ${result.skillCalls.join(" > ") || "none"}\n`);
   process.stdout.write(`files created in the project: ${created.join(", ") || "none"}\n`);
   if (problems.length) fail(problems.join("; "));
