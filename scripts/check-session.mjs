@@ -91,7 +91,6 @@ function runCheck() {
   const projectBefore = listing(project);
 
   let result;
-  let configFiles;
   try {
     const run = spawnSync("claude", [
       "-p", REQUEST, "--agent", "game-director",
@@ -111,8 +110,8 @@ function runCheck() {
     const calls = events.filter((event) => event.type === "assistant").flatMap((event) => event.message.content.filter((part) => part.type === "tool_use"));
     const skillCalls = calls.filter((call) => call.name === "Skill").map((call) => call.input.skill);
     const written = calls.filter((call) => call.name === "Write" || call.name === "Edit").map((call) => relative(project, call.input.file_path));
-    result = { status: run.status, skillCalls, written };
-    configFiles = listing(config);
+    // The listings are read before the sandbox is removed in the finally block.
+    result = { status: run.status, skillCalls, written, configFiles: listing(config), projectAfter: listing(project) };
   } finally {
     // The sandbox is removed on every path, including a failed start.
     rmSync(sandbox, { recursive: true, force: true });
@@ -126,9 +125,9 @@ function runCheck() {
     if (at(skill) < 0) problems.push(`the session did not call ${skill}`);
     else if (at(ROUTE[0]) >= 0 && at(skill) < at(ROUTE[0])) problems.push(`${skill} was called before the router`);
   }
-  if (configFiles.length === 0) problems.push("the disposable configuration folder holds no session state");
+  if (result.configFiles.length === 0) problems.push("the disposable configuration folder holds no session state");
   if (digest(MAKER) !== makerBefore) problems.push("the maker folder changed");
-  const created = listing(project).filter((file) => !projectBefore.includes(file));
+  const created = result.projectAfter.filter((file) => !projectBefore.includes(file));
   const outside = created.filter((file) => !file.startsWith(".gamedev/") && !result.written.includes(file));
   if (outside.length) problems.push(`the project holds files that were not requested: ${outside.join(", ")}`);
 
