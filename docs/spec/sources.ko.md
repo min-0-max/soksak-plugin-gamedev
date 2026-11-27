@@ -14,6 +14,10 @@
 
 - `agents/<soul>.md`, 그룹의 혼 일곱입니다([혼](../group.ko.md)). 상류 저장소는 Claude Code 에이전트를 정의하지 않습니다. 각 스킬의 `agents/openai.yaml`은 Codex 인터페이스 메타데이터이므로 바꾸지 않고 함께 담습니다. 각 혼은 frontmatter `skills`로 라우터와 자기 작업의 스킬을 미리 싣습니다. 혼 파일은 상류에서 복사하지 않은 이 플러그인의 유일한 텍스트입니다.
 
+## 검증
+
+릴리스 빌드는 추출한 폴더에서 릴리스 파일의 상류 검증기 `scripts/validate-skills.py`를 `python3 -I -B`로 실행하며, 무엇이든 쓰기 전에 실행합니다. 검증기는 스킬 frontmatter, 라우팅 표, marketplace 묶음, 릴리스 파일의 로컬 링크를 검사합니다. 검증기가 실패하면 빌드를 거부하며 검증기의 출력이 오류에 포함됩니다. 테스트 픽스처는 그 검증기를 복사하여 거부 경로가 실제 검사를 거치게 합니다. 복사한 파일 `test/fixtures/upstream-release/gamedev-fixture/scripts/validate-skills.py`는 고정된 태그의 상류 `scripts/validate-skills.py`를 바꾸지 않은 것이며, 상류 라이선스(Apache-2.0, `LICENSE`)를 따릅니다.
+
 ## 규칙
 
 상류 파일을 포크하지 않습니다. 릴리스 빌드는 각 파일을 그대로 복사합니다. 상류 파일을 바꾸려면 새 고정값과 이유를 적은 체크리스트 항목이 필요합니다. 다른 플러그인이나 프로젝트의 스킬과 충돌하는 스킬은 이름을 바꾸지 않고, 체크리스트 항목과 함께 목록에서 제외합니다.

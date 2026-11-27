@@ -1,0 +1,80 @@
+{
+  "name": "gamedev-fixture",
+  "owner": {
+    "name": "fixture"
+  },
+  "plugins": [
+    {
+      "name": "gamedev",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./router",
+        "./skills/alpha-cat/alpha",
+        "./skills/beta-cat/beta"
+      ]
+    },
+    {
+      "name": "router",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./router"
+      ]
+    },
+    {
+      "name": "godot",
+      "source": "./",
+      "strict": false,
+      "skills": []
+    },
+    {
+      "name": "unity",
+      "source": "./",
+      "strict": false,
+      "skills": []
+    },
+    {
+      "name": "unreal",
+      "source": "./",
+      "strict": false,
+      "skills": []
+    },
+    {
+      "name": "ebitengine",
+      "source": "./",
+      "strict": false,
+      "skills": []
+    },
+    {
+      "name": "web-engines",
+      "source": "./",
+      "strict": false,
+      "skills": []
+    },
+    {
+      "name": "other-engines",
+      "source": "./",
+      "strict": false,
+      "skills": []
+    },
+    {
+      "name": "disciplines",
+      "source": "./",
+      "strict": false,
+      "skills": []
+    },
+    {
+      "name": "genres",
+      "source": "./",
+      "strict": false,
+      "skills": []
+    },
+    {
+      "name": "workflows",
+      "source": "./",
+      "strict": false,
+      "skills": []
+    }
+  ]
+}

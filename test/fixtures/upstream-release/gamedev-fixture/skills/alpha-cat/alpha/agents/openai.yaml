@@ -1,1 +1,4 @@
-interface: fixture
+interface:
+  display_name: "Alpha"
+  short_description: "Alpha skill of the fixture for the build test"
+  default_prompt: "Use $alpha for the fixture"

@@ -8,7 +8,7 @@
 //   maker/gamedev.js                          the group module: src/group.js, the DATA of the souls, then group(); it imports nothing
 // The release file must equal its sha256 pin before anything is extracted. Every check runs before the first write, so a refused
 // build writes no file. The build reads no other network address.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -107,6 +107,15 @@ export function buildRelease({ releaseFile, sha256, version, out, skills, agents
     for (const required of ["LICENSE", "NOTICE"]) {
       if (!existsSync(join(source, required))) throw new Error(`release file holds no ${required} at its top: ${releaseFile}`);
     }
+
+    // The upstream validator checks the skills, the routing table, the marketplace and the links of the release file. It is read first
+    // and run in the extracted folder with python3 -I -B (no import path and no bytecode cache), so it writes nothing outside that folder.
+    const validator = join(source, "scripts", "validate-skills.py");
+    if (!existsSync(validator)) throw new Error(`release file holds no scripts/validate-skills.py: ${releaseFile}`);
+    readFileSync(validator, "utf8");
+    const validation = spawnSync("python3", ["-I", "-B", validator], { cwd: source, encoding: "utf8" });
+    if (validation.error) throw new Error(`python3 did not start the upstream validator: ${validation.error.message}`);
+    if (validation.status !== 0) throw new Error(`the upstream validator refused the release file:\n${validation.stdout}${validation.stderr}`);
 
     const folders = listSkillFolders(source);
     const extra = [...folders.keys()].filter((name) => !list.includes(name));

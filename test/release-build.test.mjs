@@ -57,7 +57,7 @@ test("the build copies each skill of the list into plugin/.claude/skills and no 
   assert.deepEqual(readdirSync(join(out, "plugin", ".claude", "skills")).sort(), LIST);
   assert.deepEqual(listFiles(join(out, "plugin", ".claude", "skills", "alpha")).sort(), ["SKILL.md", "agents/openai.yaml", "scripts/run.sh"]);
   assert.deepEqual(listFiles(join(out, "plugin", ".claude", "skills", "beta")).sort(), ["SKILL.md", "assets/data.json"]);
-  assert.deepEqual(listFiles(join(out, "plugin", ".claude", "skills", "router")).sort(), ["SKILL.md", "references/table.md"]);
+  assert.deepEqual(listFiles(join(out, "plugin", ".claude", "skills", "router")).sort(), ["SKILL.md", "references/routing-table.md"]);
 }));
 
 test("each carried file is byte-identical to its source file, and the execute bit of a script is kept", () => withBuild(({ releaseFile, sha256, out }) => {
@@ -140,6 +140,29 @@ test("the build refuses a soul that names a skill that is not carried, and names
   writeFileSync(join(agentsDir, "ui-designer.md"), "---\nname: ui-designer\ndescription: Bad soul.\nskills:\n  - router\n  - not-a-skill\n---\n");
   assert.throws(() => buildRelease({ releaseFile, sha256, version: VERSION, out, skills: LIST, agentsDir }), /ui-designer\.md: skill not-a-skill is not a carried skill/);
   assert.equal(existsSync(join(out, "plugin")), false, "a refused build wrote the maker folder");
+}));
+
+test("the build runs the upstream validator and refuses a release file that the validator refuses, with its output", () => withBuild(({ releaseFile, sha256, out }) => {
+  const bad = (src) => writeFileSync(join(src, "skills", "beta-cat", "beta", "SKILL.md"), "---\nname: beta\ndescription: Beta has an <angle> bracket.\n---\n\nBody.\n");
+  const work = mkdtempSync(join(tmpdir(), "gamedev-validator-bad-"));
+  try {
+    const { releaseFile: file, sha256: digest } = releaseFileOf(work, bad);
+    assert.throws(() => build({ releaseFile: file, sha256: digest, out }), /upstream validator refused.*beta.*angle brackets/s);
+    assert.equal(existsSync(join(out, "plugin")), false, "a refused build wrote the maker folder");
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}));
+
+test("the build refuses a release file without scripts/validate-skills.py", () => withBuild(({ releaseFile, sha256, out }) => {
+  const work = mkdtempSync(join(tmpdir(), "gamedev-validator-missing-"));
+  try {
+    const { releaseFile: file, sha256: digest } = releaseFileOf(work, (src) => rmSync(join(src, "scripts"), { recursive: true, force: true }));
+    assert.throws(() => build({ releaseFile: file, sha256: digest, out }), /scripts\/validate-skills\.py/);
+    assert.equal(existsSync(join(out, "plugin")), false);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
 }));
 
 test("the build removes the maker folders of an earlier build, so no stale definition stays in the session", () => withBuild(({ releaseFile, sha256, out }) => {
