@@ -14,3 +14,4 @@
 - Adds the exact group object with the project folder .gamedev/, the variable GAMEDEV_PLUGIN and the two rules (G11), and checks each skill name the router names (G12).
 - Runs the upstream validator of the pinned release before the build writes, and refuses the build with its output (G13).
 - Adds the CI workflow of the checks on macOS without a Go toolchain, and the release workflow that releases the version of package.json when its tag is absent (G16).
+- Records the skill listing of the group: the carried skills exceed the listing budget, so each soul preloads its skills (G14, in progress).
