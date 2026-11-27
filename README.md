@@ -6,7 +6,7 @@ gamedev plugin: the game-development skills of [awesome-gamedev-agent-skills](ht
 
 ```sh
 make install                                # once after cloning: the locked dependencies
-make test                                   # builds plugin/ and maker/ from the pinned source, then runs the tests
+make test                                   # builds plugin/ and maker/ from the pinned source, then runs the tests (needs the claude CLI on PATH)
 make check                                  # document and command checks of the pinned kit release
 make pack OUT=<folder>                      # the plugin release
 ```

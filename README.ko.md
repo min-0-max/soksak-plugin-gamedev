@@ -6,7 +6,7 @@ gamedev 플러그인은 [awesome-gamedev-agent-skills](https://github.com/gamede
 
 ```sh
 make install                                # 복제 후 한 번: 고정된 의존성
-make test                                   # 고정된 원본으로 plugin/과 maker/를 만든 뒤 테스트를 실행
+make test                                   # 고정된 원본으로 plugin/과 maker/를 만든 뒤 테스트를 실행 (PATH에 claude CLI 필요)
 make check                                  # 고정된 kit 릴리스의 문서와 명령 검사
 make pack OUT=<folder>                      # 플러그인 릴리스
 ```
