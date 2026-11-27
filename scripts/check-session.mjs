@@ -59,6 +59,28 @@ function listing(folder) {
   return found.sort();
 }
 
+export const ROUTE = ["router", "godot-2d-movement", "platformer"];
+export const REQUEST = "create player.gd with a double jump in this Godot project";
+export const REQUESTED_FILE = "player.gd";
+
+/** The problems of one session result: the routing, the written file, the disposable configuration and the maker folder. */
+export function judgeSession({ status, skillCalls, written, created, configFiles, makerChanged }) {
+  const problems = [];
+  if (status !== 0) problems.push(`claude exited with status ${status}`);
+  const at = (name) => skillCalls.indexOf(name);
+  if (at(ROUTE[0]) < 0) problems.push("the session did not call the router skill");
+  for (const skill of ROUTE.slice(1)) {
+    if (at(skill) < 0) problems.push(`the session did not call ${skill}`);
+    else if (at(ROUTE[0]) >= 0 && at(skill) < at(ROUTE[0])) problems.push(`${skill} was called before the router`);
+  }
+  if (configFiles.length === 0) problems.push("the disposable configuration folder holds no session state");
+  if (makerChanged) problems.push("the maker folder changed");
+  if (!created.includes(REQUESTED_FILE)) problems.push(`the session did not create ${REQUESTED_FILE}`);
+  const outside = created.filter((file) => !file.startsWith(".gamedev/") && !written.includes(file));
+  if (outside.length) problems.push(`the project holds files that were not requested: ${outside.join(", ")}`);
+  return problems;
+}
+
 function fail(message) {
   process.stderr.write(`check-session: ${message}\n`);
   process.exit(1);
@@ -67,8 +89,6 @@ function fail(message) {
 function runCheck() {
   const root = fileURLToPath(new URL("../", import.meta.url));
   const MAKER = join(root, "plugin");
-  const REQUEST = "add a double jump to the player";
-  const ROUTE = ["router", "godot-2d-movement", "platformer"];
   const user = process.env.USER;
   if (!user) fail("USER is not set, so the keychain account is unknown");
   if (!existsSync(join(MAKER, ".claude", "agents", "gamedev", "game-director.md"))) fail("the maker folder is not built: run make build");
@@ -117,20 +137,15 @@ function runCheck() {
     rmSync(sandbox, { recursive: true, force: true });
   }
 
-  const problems = [];
-  if (result.status !== 0) problems.push(`claude exited with status ${result.status}`);
-  const at = (name) => result.skillCalls.indexOf(name);
-  if (at(ROUTE[0]) < 0) problems.push("the session did not call the router skill");
-  for (const skill of ROUTE.slice(1)) {
-    if (at(skill) < 0) problems.push(`the session did not call ${skill}`);
-    else if (at(ROUTE[0]) >= 0 && at(skill) < at(ROUTE[0])) problems.push(`${skill} was called before the router`);
-  }
-  if (result.configFiles.length === 0) problems.push("the disposable configuration folder holds no session state");
-  if (digest(MAKER) !== makerBefore) problems.push("the maker folder changed");
   const created = result.projectAfter.filter((file) => !projectBefore.includes(file));
-  const outside = created.filter((file) => !file.startsWith(".gamedev/") && !result.written.includes(file));
-  if (outside.length) problems.push(`the project holds files that were not requested: ${outside.join(", ")}`);
-
+  const problems = judgeSession({
+    status: result.status,
+    skillCalls: result.skillCalls,
+    written: result.written,
+    created,
+    configFiles: result.configFiles,
+    makerChanged: digest(MAKER) !== makerBefore,
+  });
   process.stdout.write(`skill calls: ${result.skillCalls.join(" > ") || "none"}\n`);
   process.stdout.write(`files created in the project: ${created.join(", ") || "none"}\n`);
   if (problems.length) fail(problems.join("; "));
