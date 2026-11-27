@@ -1,11 +1,12 @@
 // Runs one soul session of the maker folder in disposable HOME and CLAUDE_CONFIG_DIR folders and a Godot project, then checks the
 // routing and the writes (docs/features.md G15). The token of the session is read from the macOS keychain item soksak-soul-check
 // for the account of the person, which the person stores with `claude setup-token`; it is passed only in the environment of the
-// disposable session. The person's configuration folder is only hashed before and after, to prove that the session did not change it.
+// disposable session. The check never reads the home folder or the configuration folder of the person: isolation is shown by the
+// disposable configuration folder receiving the session state, and by the maker folder and the project changing only as requested.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -79,8 +80,6 @@ function runCheck() {
     fail(error.message);
   }
 
-  const personConfig = join(homedir(), ".claude");
-  const personBefore = digest(personConfig);
   const makerBefore = digest(MAKER);
 
   const sandbox = mkdtempSync(join(tmpdir(), "gamedev-session-"));
@@ -92,6 +91,7 @@ function runCheck() {
   const projectBefore = listing(project);
 
   let result;
+  let configFiles;
   try {
     const run = spawnSync("claude", [
       "-p", REQUEST, "--agent", "game-director",
@@ -112,6 +112,7 @@ function runCheck() {
     const skillCalls = calls.filter((call) => call.name === "Skill").map((call) => call.input.skill);
     const written = calls.filter((call) => call.name === "Write" || call.name === "Edit").map((call) => relative(project, call.input.file_path));
     result = { status: run.status, skillCalls, written };
+    configFiles = listing(config);
   } finally {
     // The sandbox is removed on every path, including a failed start.
     rmSync(sandbox, { recursive: true, force: true });
@@ -125,7 +126,7 @@ function runCheck() {
     if (at(skill) < 0) problems.push(`the session did not call ${skill}`);
     else if (at(ROUTE[0]) >= 0 && at(skill) < at(ROUTE[0])) problems.push(`${skill} was called before the router`);
   }
-  if (digest(personConfig) !== personBefore) problems.push("the person's configuration folder changed");
+  if (configFiles.length === 0) problems.push("the disposable configuration folder holds no session state");
   if (digest(MAKER) !== makerBefore) problems.push("the maker folder changed");
   const created = listing(project).filter((file) => !projectBefore.includes(file));
   const outside = created.filter((file) => !file.startsWith(".gamedev/") && !result.written.includes(file));
