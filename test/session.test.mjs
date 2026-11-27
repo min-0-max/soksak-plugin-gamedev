@@ -1,5 +1,5 @@
 // Checks the soul session check of this repository (docs/features.md G15). The token of the live run is read from the macOS keychain
-// item soksak-gamedev-check. The test reads a keychain item whose name is random and therefore absent, so it checks the refusal
+// item soksak-soul-check. The test reads a keychain item whose name is random and therefore absent, so it checks the refusal
 // and its command without depending on whether the person stored the item.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";

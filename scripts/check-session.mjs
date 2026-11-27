@@ -1,5 +1,5 @@
 // Runs one soul session of the maker folder in disposable HOME and CLAUDE_CONFIG_DIR folders and a Godot project, then checks the
-// routing and the writes (docs/features.md G15). The token of the session is read from the macOS keychain item soksak-gamedev-check
+// routing and the writes (docs/features.md G15). The token of the session is read from the macOS keychain item soksak-soul-check
 // for the account of the person, which the person stores with `claude setup-token`; it is passed only in the environment of the
 // disposable session. The person's configuration folder is only hashed before and after, to prove that the session did not change it.
 import { spawnSync } from "node:child_process";
@@ -9,7 +9,7 @@ import { homedir, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SERVICE = "soksak-gamedev-check";
+export const SERVICE = "soksak-soul-check";
 const ERR_SECITEM_NOT_FOUND = 44; // the exit status of `security find-generic-password` when the item is missing
 
 /** The token of the keychain item of service for account. A missing item throws the command that stores it. */
