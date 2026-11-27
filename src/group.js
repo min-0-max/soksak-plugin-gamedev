@@ -6,8 +6,17 @@
 // The maker folder of the release, relative to the installed folder of the plugin: a session loads it with --plugin-dir and --add-dir.
 const PLUGIN = "plugin";
 
-// Builds the group object from a data module namespace with the member agents. The group writes no project file by itself, so it
-// names no project folder and no rule.
+// The project folder of the design notes, plans and handoffs of the souls (docs/group.md#group-object).
+const FOLDERS = [".gamedev/"];
+// GAMEDEV_PLUGIN names the maker folder, which a soul uses to name a skill file of the maker folder.
+const VARIABLES = { GAMEDEV_PLUGIN: "{plugin}" };
+// The location rule and the routing rule that the room appends to each soul prompt.
+const RULES = [
+  "Write the design notes, plans and handoffs of the gamedev souls only under .gamedev/.",
+  "Start each game-development task with the router skill and load the skills it chooses by their names.",
+];
+
+// Builds the group object from a data module namespace with the member agents.
 export function groupFrom(index) {
   if (!isObject(index)) fail("module", "must export agents");
   const unknown = Object.keys(index).find((key) => key !== "agents");
@@ -19,9 +28,9 @@ export function groupFrom(index) {
     plugin: PLUGIN,
     clis: ["claude"],
     agents,
-    variables: Object.freeze({}),
-    folders: Object.freeze([]),
-    rules: Object.freeze([]),
+    variables: Object.freeze({ ...VARIABLES }),
+    folders: Object.freeze([...FOLDERS]),
+    rules: Object.freeze([...RULES]),
   });
 }
 

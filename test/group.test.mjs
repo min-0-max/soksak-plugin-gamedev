@@ -14,16 +14,21 @@ test("the group lists its one agent with its path in the maker folder and the cl
   assert.deepEqual(groupFrom(index()).agents, [{ name: "gamedev", path: AGENT, cli: "claude" }]);
 });
 
-test("the group declares the gamedev identity, the maker folder, the claude-only CLI, and no variables, folders or rules", () => {
+test("the group object has the exact members of docs/group.md#group-object, with the project folder, the variable and the two rules", () => {
   const group = groupFrom(index());
-  assert.deepEqual(Object.keys(group).sort(), ["agents", "clis", "folders", "id", "name", "plugin", "rules", "variables"]);
-  assert.equal(group.id, "gamedev");
-  assert.equal(group.name, "gamedev");
-  assert.equal(group.plugin, "plugin");
-  assert.deepEqual(group.clis, ["claude"]);
-  assert.deepEqual(group.variables, {});
-  assert.deepEqual(group.folders, []);
-  assert.deepEqual(group.rules, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(group)), {
+    id: "gamedev",
+    name: "gamedev",
+    plugin: "plugin",
+    clis: ["claude"],
+    agents: [{ name: "gamedev", path: AGENT, cli: "claude" }],
+    variables: { GAMEDEV_PLUGIN: "{plugin}" },
+    folders: [".gamedev/"],
+    rules: [
+      "Write the design notes, plans and handoffs of the gamedev souls only under .gamedev/.",
+      "Start each game-development task with the router skill and load the skills it chooses by their names.",
+    ],
+  });
 });
 
 test("the group object is frozen, so a caller cannot change the group it receives", () => {

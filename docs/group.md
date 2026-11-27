@@ -31,7 +31,7 @@ A data member other than `agents` is refused with an error that names `maker/gam
 
 ## Skill loading
 
-The agents plugin passes `--add-dir` of the maker folder, so Claude Code reads `.claude/skills/` of the maker folder as project skills. The skill names are the bare folder names, so a session lists `router`, `godot-2d-movement` and the other names of `release/skills.txt`. The group has no plugin namespace, and it has no effect on a project that starts without the maker folder.
+The agents plugin passes `--add-dir` of the maker folder, so Claude Code reads `.claude/skills/` of the maker folder as project skills. The skill names are the bare folder names, so a session lists `router`, `godot-2d-movement` and the other names of `release/skills.txt`. The group has no plugin namespace, and it has no effect on a project that starts without the maker folder. The router names its skills by the upstream paths `skills/<category>/<name>/`; those paths name the upstream layout, and a session loads a skill by its bare name. `test/router.test.mjs` checks that every skill name the router names is carried or is a foreign name that the router states is not loaded from this plugin.
 
 ## Souls
 
