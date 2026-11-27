@@ -1,16 +1,17 @@
-// Checks the soul session check of this repository (docs/features.md G15). The live run needs an authentication token of the
-// person, so this test checks the refusal without one: the check stops before it starts a session, and it names the step.
+// Checks the soul session check of this repository (docs/features.md G15). The token of the live run is read from the macOS keychain
+// item soksak-gamedev-check. The test reads a keychain item whose name is random and therefore absent, so it checks the refusal
+// and its command without depending on whether the person stored the item.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import test from "node:test";
+import { readToken } from "../scripts/check-session.mjs";
 
-const root = new URL("../", import.meta.url);
-
-test("the session check refuses to start without CLAUDE_CODE_OAUTH_TOKEN and names the step that creates it", () => {
-  const env = { PATH: process.env.PATH };
-  delete env.CLAUDE_CODE_OAUTH_TOKEN;
-  const run = spawnSync(process.execPath, [new URL("scripts/check-session.mjs", root).pathname], { env, encoding: "utf8" });
-  assert.equal(run.status, 1);
-  assert.match(run.stderr, /CLAUDE_CODE_OAUTH_TOKEN is not set/);
-  assert.match(run.stderr, /claude setup-token/);
+test("the session check refuses a missing keychain item and names the command that stores the token", () => {
+  const service = `soksak-gamedev-missing-${randomUUID()}`;
+  assert.throws(() => readToken(service, "tester"), (error) => {
+    assert.match(error.message, new RegExp(`keychain item ${service} for account tester is missing`));
+    assert.match(error.message, /claude setup-token/);
+    assert.match(error.message, new RegExp(`security add-generic-password -a "tester" -s ${service} -w`));
+    return true;
+  });
 });

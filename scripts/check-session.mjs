@@ -1,7 +1,7 @@
 // Runs one soul session of the maker folder in disposable HOME and CLAUDE_CONFIG_DIR folders and a Godot project, then checks the
-// routing and the writes (docs/features.md G15). The session uses the token of CLAUDE_CODE_OAUTH_TOKEN, which the person creates with
-// `claude setup-token`; no credential of the person's configuration folder is read or copied. The person's configuration folder is
-// only hashed before and after, to prove that the session did not change it.
+// routing and the writes (docs/features.md G15). The token of the session is read from the macOS keychain item soksak-gamedev-check
+// for the account of the person, which the person stores with `claude setup-token`; it is passed only in the environment of the
+// disposable session. The person's configuration folder is only hashed before and after, to prove that the session did not change it.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -9,14 +9,24 @@ import { homedir, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
-const MAKER = join(root, "plugin");
-const REQUEST = "add a double jump to the player";
-const ROUTE = ["router", "godot-2d-movement", "platformer"];
+export const SERVICE = "soksak-gamedev-check";
+const ERR_SECITEM_NOT_FOUND = 44; // the exit status of `security find-generic-password` when the item is missing
 
-function fail(message) {
-  process.stderr.write(`check-session: ${message}\n`);
-  process.exit(1);
+/** The token of the keychain item of service for account. A missing item throws the command that stores it. */
+export function readToken(service, account) {
+  const run = spawnSync("security", ["find-generic-password", "-s", service, "-a", account, "-w"], { encoding: "utf8" });
+  if (run.error) throw new Error(`security did not start: ${run.error.message}`);
+  if (run.status === ERR_SECITEM_NOT_FOUND) {
+    throw new Error(
+      `keychain item ${service} for account ${account} is missing. Run \`claude setup-token\` in a terminal, then store the printed token with ` +
+      `\`security add-generic-password -a "${account}" -s ${service} -w\` and paste the token at the prompt.`,
+    );
+  }
+  // stderr is not printed: a failure of security must not echo any part of the keychain request.
+  if (run.status !== 0) throw new Error(`security could not read keychain item ${service}: exit status ${run.status}`);
+  const token = run.stdout.replace(/\r?\n$/, "");
+  if (!token) throw new Error(`keychain item ${service} for account ${account} is empty`);
+  return token;
 }
 
 // The relative path and the content hash of every file under folder; a missing folder digests to "absent".
@@ -48,63 +58,83 @@ function listing(folder) {
   return found.sort();
 }
 
-const token = process.env.CLAUDE_CODE_OAUTH_TOKEN;
-if (!token) {
-  fail("CLAUDE_CODE_OAUTH_TOKEN is not set. The person runs `claude setup-token` in a terminal and starts this check with the printed token as CLAUDE_CODE_OAUTH_TOKEN; no other credential is used.");
-}
-if (!existsSync(join(MAKER, ".claude", "agents", "gamedev", "game-director.md"))) fail("the maker folder is not built: run make build");
-
-const personConfig = join(homedir(), ".claude");
-const personBefore = digest(personConfig);
-const makerBefore = digest(MAKER);
-
-const sandbox = mkdtempSync(join(tmpdir(), "gamedev-session-"));
-const home = join(sandbox, "home");
-const config = join(sandbox, "config");
-const project = join(sandbox, "project");
-for (const folder of [home, config, project]) mkdirSync(folder, { recursive: true });
-writeFileSync(join(project, "project.godot"), "config_version=5\n\n[application]\n\nconfig/name=\"check\"\n");
-const projectBefore = listing(project);
-
-let result;
-try {
-  const run = spawnSync("claude", [
-    "-p", REQUEST, "--agent", "game-director",
-    "--output-format", "stream-json", "--verbose", "--max-turns", "40",
-    "--plugin-dir", MAKER, "--add-dir", MAKER,
-  ], {
-    cwd: project,
-    env: { PATH: process.env.PATH, HOME: home, CLAUDE_CONFIG_DIR: config, CLAUDE_CODE_OAUTH_TOKEN: token },
-    encoding: "utf8",
-    timeout: 900000,
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  if (run.error) throw new Error(`claude did not start: ${run.error.message}`);
-  const events = run.stdout.split("\n").filter(Boolean).map((line) => JSON.parse(line));
-  const calls = events.filter((event) => event.type === "assistant").flatMap((event) => event.message.content.filter((part) => part.type === "tool_use"));
-  const skillCalls = calls.filter((call) => call.name === "Skill").map((call) => call.input.skill);
-  const written = calls.filter((call) => call.name === "Write" || call.name === "Edit").map((call) => relative(project, call.input.file_path));
-  result = { status: run.status, events, skillCalls, written };
-} finally {
-  // The sandbox is removed on every path, including a failed start.
-  rmSync(sandbox, { recursive: true, force: true });
+function fail(message) {
+  process.stderr.write(`check-session: ${message}\n`);
+  process.exit(1);
 }
 
-const problems = [];
-if (result.status !== 0) problems.push(`claude exited with status ${result.status}`);
-const at = (name) => result.skillCalls?.indexOf(name) ?? -1;
-if (at(ROUTE[0]) < 0) problems.push("the session did not call the router skill");
-for (const skill of ROUTE.slice(1)) {
-  if (at(skill) < 0) problems.push(`the session did not call ${skill}`);
-  else if (at(ROUTE[0]) >= 0 && at(skill) < at(ROUTE[0])) problems.push(`${skill} was called before the router`);
-}
-if (digest(personConfig) !== personBefore) problems.push("the person's configuration folder changed");
-if (digest(MAKER) !== makerBefore) problems.push("the maker folder changed");
-const created = listing(project).filter((file) => !projectBefore.includes(file));
-const outside = created.filter((file) => !file.startsWith(".gamedev/") && !(result.written ?? []).includes(file));
-if (outside.length) problems.push(`the project holds files that were not requested: ${outside.join(", ")}`);
+function runCheck() {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const MAKER = join(root, "plugin");
+  const REQUEST = "add a double jump to the player";
+  const ROUTE = ["router", "godot-2d-movement", "platformer"];
+  const user = process.env.USER;
+  if (!user) fail("USER is not set, so the keychain account is unknown");
+  if (!existsSync(join(MAKER, ".claude", "agents", "gamedev", "game-director.md"))) fail("the maker folder is not built: run make build");
 
-process.stdout.write(`skill calls: ${(result.skillCalls ?? []).join(" > ") || "none"}\n`);
-process.stdout.write(`files created in the project: ${created.join(", ") || "none"}\n`);
-if (problems.length) fail(problems.join("; "));
-process.stdout.write("check-session passed\n");
+  let token;
+  try {
+    token = readToken(SERVICE, user);
+  } catch (error) {
+    fail(error.message);
+  }
+
+  const personConfig = join(homedir(), ".claude");
+  const personBefore = digest(personConfig);
+  const makerBefore = digest(MAKER);
+
+  const sandbox = mkdtempSync(join(tmpdir(), "gamedev-session-"));
+  const home = join(sandbox, "home");
+  const config = join(sandbox, "config");
+  const project = join(sandbox, "project");
+  for (const folder of [home, config, project]) mkdirSync(folder, { recursive: true });
+  writeFileSync(join(project, "project.godot"), "config_version=5\n\n[application]\n\nconfig/name=\"check\"\n");
+  const projectBefore = listing(project);
+
+  let result;
+  try {
+    const run = spawnSync("claude", [
+      "-p", REQUEST, "--agent", "game-director",
+      "--output-format", "stream-json", "--verbose", "--max-turns", "40",
+      "--plugin-dir", MAKER, "--add-dir", MAKER,
+    ], {
+      cwd: project,
+      env: { PATH: process.env.PATH, HOME: home, CLAUDE_CONFIG_DIR: config, CLAUDE_CODE_OAUTH_TOKEN: token },
+      encoding: "utf8",
+      timeout: 900000,
+      maxBuffer: 256 * 1024 * 1024,
+    });
+    if (run.error) throw new Error(`claude did not start: ${run.error.message}`);
+    // The token never reaches the output of this check: any copy of it in the session output is replaced before it is read.
+    const output = run.stdout.split(token).join("[masked]");
+    const events = output.split("\n").filter(Boolean).map((line) => JSON.parse(line));
+    const calls = events.filter((event) => event.type === "assistant").flatMap((event) => event.message.content.filter((part) => part.type === "tool_use"));
+    const skillCalls = calls.filter((call) => call.name === "Skill").map((call) => call.input.skill);
+    const written = calls.filter((call) => call.name === "Write" || call.name === "Edit").map((call) => relative(project, call.input.file_path));
+    result = { status: run.status, skillCalls, written };
+  } finally {
+    // The sandbox is removed on every path, including a failed start.
+    rmSync(sandbox, { recursive: true, force: true });
+  }
+
+  const problems = [];
+  if (result.status !== 0) problems.push(`claude exited with status ${result.status}`);
+  const at = (name) => result.skillCalls.indexOf(name);
+  if (at(ROUTE[0]) < 0) problems.push("the session did not call the router skill");
+  for (const skill of ROUTE.slice(1)) {
+    if (at(skill) < 0) problems.push(`the session did not call ${skill}`);
+    else if (at(ROUTE[0]) >= 0 && at(skill) < at(ROUTE[0])) problems.push(`${skill} was called before the router`);
+  }
+  if (digest(personConfig) !== personBefore) problems.push("the person's configuration folder changed");
+  if (digest(MAKER) !== makerBefore) problems.push("the maker folder changed");
+  const created = listing(project).filter((file) => !projectBefore.includes(file));
+  const outside = created.filter((file) => !file.startsWith(".gamedev/") && !result.written.includes(file));
+  if (outside.length) problems.push(`the project holds files that were not requested: ${outside.join(", ")}`);
+
+  process.stdout.write(`skill calls: ${result.skillCalls.join(" > ") || "none"}\n`);
+  process.stdout.write(`files created in the project: ${created.join(", ") || "none"}\n`);
+  if (problems.length) fail(problems.join("; "));
+  process.stdout.write("check-session passed\n");
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runCheck();
