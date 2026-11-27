@@ -1,24 +1,11 @@
-// Checks the GitHub workflows of this repository (docs/features.md G16). The files are parsed with the YAML loader of the system
-// ruby, so the test reads the workflow as GitHub does and adds no dependency. The CI workflow runs the repository commands on
-// macOS without a Go toolchain; the release workflow runs the checks, then releases the version of package.json when its tag is
-// absent, and never releases on a pull request.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { parse } from "yaml";
 
 const root = new URL("../", import.meta.url);
-const workflow = (name) => {
-  const text = readFileSync(new URL(`.github/workflows/${name}`, root), "utf8");
-  const json = execFileSync("ruby", ["-ryaml", "-rjson", "-e", "puts YAML.load(STDIN.read).to_json"], { input: text, encoding: "utf8" });
-  const parsed = JSON.parse(json);
-  // YAML 1.1 reads the bare key `on` as the boolean true, and GitHub reads the same key as the trigger list, so the key is renamed back.
-  if ("true" in parsed) {
-    parsed.on = parsed.true;
-    delete parsed.true;
-  }
-  return parsed;
-};
+// The YAML 1.2 core schema of the yaml package reads the key `on` as a string, as GitHub does.
+const workflow = (name) => parse(readFileSync(new URL(`.github/workflows/${name}`, root), "utf8"));
 const runs = (job) => job.steps.filter((step) => step.run !== undefined).map((step) => step.run);
 
 test("ci runs install, test, check and the pushed-range check on macOS, and no Go toolchain", () => {

@@ -14,6 +14,9 @@ importers:
       '@soksak/plugin-api':
         specifier: git+https://github.com/soksak-app/core.git#v0.0.60&path:/packages/plugin-api
         version: https://codeload.github.com/soksak-app/core/tar.gz/149dd65751659eab0c624c7d0aac3171860406eb#path:/packages/plugin-api
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
 packages:
 
@@ -54,6 +57,11 @@ packages:
     resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
     engines: {node: '>= 18'}
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
 snapshots:
 
   '@soksak/kit@https://github.com/soksak-app/kit/releases/download/v0.0.14/soksak-kit-0.0.14.tgz':
@@ -83,3 +91,5 @@ snapshots:
   require-from-string@2.0.2: {}
 
   smol-toml@1.9.1: {}
+
+  yaml@2.9.1: {}
