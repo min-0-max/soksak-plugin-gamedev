@@ -1,5 +1,5 @@
 # gamedev plugin repository: the install, test, check and pack targets (docs/features.md).
-.PHONY: install test build check pack check-push install-hooks
+.PHONY: install test build check pack check-push check-session install-hooks
 
 # install acquires the locked dependencies; test, check and pack consume them without installing.
 install:
@@ -29,6 +29,11 @@ pack: check build
 check-push:
 	pnpm exec sok-check commits "$(or $(RANGE),origin/main..HEAD)"
 	pnpm exec sok-check docs --range "$(or $(RANGE),origin/main..HEAD)"
+
+# check-session runs one soul session in disposable folders with the token of CLAUDE_CODE_OAUTH_TOKEN, which the person creates
+# with `claude setup-token`; it is a local check and is not part of make test (docs/features.md G15).
+check-session: build
+	node scripts/check-session.mjs
 
 # Sets this repository to use .githooks, which checks commit messages and records at commit time.
 install-hooks:

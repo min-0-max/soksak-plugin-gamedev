@@ -16,3 +16,4 @@
 - Adds the CI workflow of the checks on macOS without a Go toolchain, and the release workflow that releases the version of package.json when its tag is absent (G16).
 - Records the skill listing of the group: the carried skills exceed the listing budget, so each soul preloads its skills (G14, in progress).
 - The workflow test reads the workflows with the yaml package 2.9.1 instead of the system ruby (G18).
+- Adds make check-session, which runs one soul session in disposable folders and refuses to start without the token that the person creates (G15, in progress).
