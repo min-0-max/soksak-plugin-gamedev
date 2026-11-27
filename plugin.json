@@ -1,0 +1,18 @@
+{
+  "id": "gamedev",
+  "name": "gamedev",
+  "description": "The game-development skills of awesome-gamedev-agent-skills as a maker group of the agents plugin.",
+  "dependencies": {
+    "@soksak/plugin-agents": ">=0.0.5"
+  },
+  "contributes": {
+    "agents.makers": [
+      {
+        "id": "gamedev",
+        "name": "gamedev",
+        "range": "^0.0.1",
+        "module": "maker/gamedev.js"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+# Sources and licenses
+
+[한국어](sources.ko.md)
+
+This plugin carries the skills of one upstream repository, `gamedev-skills/awesome-gamedev-agent-skills`, pinned in `release/upstream.json` by commit and by the sha256 of its release file. The release file is licensed under the Apache License 2.0; its text is `LICENSE` and its attribution is `NOTICE`, and the release build copies both into the maker folder as `plugin/LICENSE` and `plugin/NOTICE`.
+
+## What is carried
+
+- Every folder `skills/<category>/<skill>/` that holds a `SKILL.md`, and the folder `router/`. Each folder is copied byte for byte into `plugin/.claude/skills/<skill>/`, with its `references/`, `scripts/`, `assets/` and `agents/` subfolders, so the texts of the skills that name these paths keep working.
+- The set of carried skills is the list `release/skills.txt`. The release build refuses a source whose skill set differs from that list.
+- The upstream links to other repositories are not carried. The upstream repository holds the skills in its own tree, so no link resolves to a second source.
+
+## What is authored here
+
+- `agents/gamedev.md`, the one agent of the group. The upstream repository defines no agent of Claude Code; its `agents/openai.yaml` files are Codex interface metadata for each skill and are carried with their skill unchanged. The agent makes a session load the router skill first, so a session of the group has a skill entry point. The agent file is the only text of this plugin that is not copied from upstream.
+
+## Rule
+
+A fork of an upstream file is not taken. The release build copies each file unchanged; a change of an upstream file requires a new pin and a checklist item that names the reason. A skill that conflicts with a skill of another plugin or the project is excluded from the list with a checklist item, not renamed.
+
+## Excluded
+
+- The upstream `evals/`, `tests/`, `scripts/` and `.github/` folders of the repository, which check the upstream catalog and are not skills.
+- The upstream `CONTRIBUTING.md`, `CHANGELOG.md` and `docs/` folders, which describe the upstream project.
+- The sponsor banners of the upstream README, which are not part of any skill.

@@ -1,0 +1,14 @@
+# gamedev plugin
+
+[한국어](README.ko.md)
+
+gamedev plugin: the game-development skills of [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) as the gamedev maker group of the `agents` plugin. The plugin format is defined in the soksak core specification (`docs/spec/plugins.md`).
+
+```sh
+make install                                # once after cloning: the locked dependencies
+make test                                   # builds plugin/ and maker/ from the pinned source, then runs the tests
+make check                                  # document and command checks of the pinned kit release
+make pack OUT=<folder>                      # the plugin release
+```
+
+The group carries 80 skills (79 game-development skills and the router) and one agent. The source, its license and the rule for changes are in [docs/spec/sources.md](docs/spec/sources.md). The group contract is in [docs/group.md](docs/group.md). The checklist is [docs/features.md](docs/features.md).

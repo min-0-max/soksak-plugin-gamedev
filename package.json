@@ -1,0 +1,30 @@
+{
+  "name": "@soksak/plugin-gamedev",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "description": "gamedev plugin: the game-development skills of awesome-gamedev-agent-skills as a maker group of the agents plugin.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/min-0-max/soksak-plugin-gamedev.git"
+  },
+  "engines": {
+    "soksak": "^0.0.41"
+  },
+  "files": [
+    "plugin.json",
+    "maker",
+    "plugin"
+  ],
+  "scripts": {
+    "build": "node scripts/build-release.mjs",
+    "test": "node scripts/build-release.mjs && node --test --test-timeout=120000 test/",
+    "release": "node scripts/build-release.mjs"
+  },
+  "devDependencies": {
+    "@soksak/kit": "https://github.com/soksak-app/kit/releases/download/v0.0.14/soksak-kit-0.0.14.tgz",
+    "@soksak/plugin-api": "git+https://github.com/soksak-app/core.git#v0.0.60&path:/packages/plugin-api"
+  }
+}
