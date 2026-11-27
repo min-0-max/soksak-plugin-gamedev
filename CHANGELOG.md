@@ -10,3 +10,4 @@
 - Adds the isolation test of a session started with the maker folder, and the pack test of the release (G6, G7).
 - Removes the CI workflow copied from moai, which this repository does not run (G8).
 - Pins the release tag v2.0.0 of the upstream repository, the latest release, in place of a commit of its main branch (G9).
+- Replaces the single agent with seven souls, each preloading the router and the skills of its work, and refuses a soul that names a skill that is not carried (G10, in progress).

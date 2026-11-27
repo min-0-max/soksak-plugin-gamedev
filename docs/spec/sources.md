@@ -12,7 +12,7 @@ This plugin carries the skills of one upstream repository, `gamedev-skills/aweso
 
 ## What is authored here
 
-- `agents/gamedev.md`, the one agent of the group. The upstream repository defines no agent of Claude Code; its `agents/openai.yaml` files are Codex interface metadata for each skill and are carried with their skill unchanged. The agent makes a session load the router skill first, so a session of the group has a skill entry point. The agent file is the only text of this plugin that is not copied from upstream.
+- `agents/<soul>.md`, the seven souls of the group ([souls](../group.md#souls)). The upstream repository defines no agent of Claude Code; its `agents/openai.yaml` files are Codex interface metadata for each skill and are carried with their skill unchanged. Each soul preloads the router and the skills of its work through its frontmatter `skills`. The soul files are the only text of this plugin that is not copied from upstream.
 
 ## Rule
 

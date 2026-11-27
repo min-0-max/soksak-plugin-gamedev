@@ -70,7 +70,9 @@ test("the session loads the gamedev plugin and its agent from the maker folder",
   const plugin = init.plugins.find((item) => item.name === "gamedev");
   assert.ok(plugin, "the session loads no gamedev plugin");
   assert.equal(plugin.path, MAKER, "the gamedev plugin is loaded from another folder than the maker folder");
-  assert.ok(init.agents.includes("gamedev"), "the session lists no gamedev agent");
+  for (const soul of ["game-director", "gameplay-programmer", "level-designer", "technical-artist", "ui-designer", "audio-designer", "release-engineer"]) {
+    assert.ok(init.agents.includes(soul), `the session lists no ${soul} agent`);
+  }
 });
 
 test("the session writes nothing into the maker folder and creates no file in the project folder", () => {

@@ -15,6 +15,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = join(here, "fixtures", "upstream-release", "gamedev-fixture");
 const LIST = ["alpha", "beta", "router"];
 const VERSION = "c6ca6c41c839b68319ffc08430b99ab768debc32";
+const SOULS_FIXTURE = join(here, "fixtures", "souls");
+const SOULS = ["game-director", "gameplay-programmer", "level-designer", "technical-artist", "ui-designer", "audio-designer", "release-engineer"];
 
 // Packs a copy of the fixture under one top folder, as the codeload release file holds it, and returns the release file with its sha256.
 function releaseFileOf(work, mutate = () => {}) {
@@ -38,8 +40,8 @@ async function withBuild(run, mutate) {
   }
 }
 
-function build({ releaseFile, sha256, out, skills = LIST }) {
-  buildRelease({ releaseFile, sha256, version: VERSION, out, skills });
+function build({ releaseFile, sha256, out, skills = LIST, agentsDir = SOULS_FIXTURE }) {
+  buildRelease({ releaseFile, sha256, version: VERSION, out, skills, agentsDir });
 }
 
 // Lists every file under folder, relative to it, with a slash between the parts.
@@ -105,8 +107,9 @@ test("a release file whose sha256 differs from the pin is refused before anythin
 
 test("the build writes the agent of the plugin, the plugin manifest of --plugin-dir, the license and the notice", () => withBuild(({ releaseFile, sha256, out }) => {
   build({ releaseFile, sha256, out });
-  const agent = readFileSync(join(out, "plugin", ".claude", "agents", "gamedev.md"), "utf8");
-  assert.equal(agent, readFileSync(join(here, "..", "agents", "gamedev.md"), "utf8"));
+  for (const soul of SOULS) {
+    assert.equal(readFileSync(join(out, "plugin", ".claude", "agents", "gamedev", soul + ".md"), "utf8"), readFileSync(join(SOULS_FIXTURE, soul + ".md"), "utf8"), soul);
+  }
   assert.deepEqual(JSON.parse(readFileSync(join(out, "plugin", ".claude-plugin", "plugin.json"), "utf8")), {
     name: "gamedev",
     description: "The game-development skills of awesome-gamedev-agent-skills, loaded by the gamedev maker group.",
@@ -125,9 +128,33 @@ test("maker/gamedev.js is one file with no import, and exports group()", async (
   const { group } = await import(pathToFileURL(file).href);
   const built = await group();
   assert.equal(built.id, "gamedev");
-  assert.deepEqual(built.agents, [{ name: "gamedev", path: ".claude/agents/gamedev.md", cli: "claude" }]);
+  assert.deepEqual(built.agents, SOULS.map((soul) => ({ name: soul, path: ".claude/agents/gamedev/" + soul + ".md", cli: "claude" })));
   assert.equal(built.plugin, "plugin");
-  assert.ok(existsSync(join(out, built.plugin, built.agents[0].path)), "the agent path of the group names no file");
+  for (const agent of built.agents) assert.ok(existsSync(join(out, built.plugin, agent.path)), agent.path + " names no file");
+}));
+
+test("the build refuses a soul that names a skill that is not carried, and names the file and the skill", () => withBuild(({ releaseFile, sha256, out }) => {
+  const agentsDir = join(out, "..", "bad-souls");
+  mkdirSync(agentsDir, { recursive: true });
+  for (const soul of SOULS) writeFileSync(join(agentsDir, soul + ".md"), readFileSync(join(SOULS_FIXTURE, soul + ".md"), "utf8"));
+  writeFileSync(join(agentsDir, "ui-designer.md"), "---\nname: ui-designer\ndescription: Bad soul.\nskills:\n  - router\n  - not-a-skill\n---\n");
+  assert.throws(() => buildRelease({ releaseFile, sha256, version: VERSION, out, skills: LIST, agentsDir }), /ui-designer\.md: skill not-a-skill is not a carried skill/);
+  assert.equal(existsSync(join(out, "plugin")), false, "a refused build wrote the maker folder");
+}));
+
+test("the build removes the maker folders of an earlier build, so no stale definition stays in the session", () => withBuild(({ releaseFile, sha256, out }) => {
+  mkdirSync(join(out, "plugin", ".claude", "agents"), { recursive: true });
+  writeFileSync(join(out, "plugin", ".claude", "agents", "gamedev.md"), "---\nname: gamedev\ndescription: Earlier agent.\n---\n");
+  build({ releaseFile, sha256, out });
+  assert.equal(existsSync(join(out, "plugin", ".claude", "agents", "gamedev.md")), false, "an earlier definition is still in the maker folder");
+  assert.equal(existsSync(join(out, "plugin", ".claude", "agents", "gamedev", "game-director.md")), true);
+}));
+
+test("the build refuses a soul folder that does not hold exactly the seven souls", () => withBuild(({ releaseFile, sha256, out }) => {
+  const agentsDir = join(out, "..", "few-souls");
+  mkdirSync(agentsDir, { recursive: true });
+  writeFileSync(join(agentsDir, "game-director.md"), readFileSync(join(SOULS_FIXTURE, "game-director.md"), "utf8"));
+  assert.throws(() => buildRelease({ releaseFile, sha256, version: VERSION, out, skills: LIST, agentsDir }), /must hold exactly the souls/);
 }));
 
 test("the build writes no file outside the output folder, and refuses an empty version", () => withBuild(({ releaseFile, sha256, out }) => {

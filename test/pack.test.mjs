@@ -20,7 +20,7 @@ test("the packed release holds plugin.json, the maker folder maker/ and the make
     assert.ok(files.includes("package/plugin.json"));
     assert.ok(files.includes("package/maker/gamedev.js"));
     assert.ok(files.includes("package/plugin/.claude/skills/router/SKILL.md"));
-    assert.ok(files.includes("package/plugin/.claude/agents/gamedev.md"));
+    assert.ok(files.includes("package/plugin/.claude/agents/gamedev/game-director.md"));
     assert.ok(files.includes("package/plugin/LICENSE"));
     assert.ok(files.includes("package/plugin/NOTICE"));
     const forbidden = files.filter((entry) => /^package\/(src|scripts|test|docs|release|agents|node_modules)\//.test(entry));

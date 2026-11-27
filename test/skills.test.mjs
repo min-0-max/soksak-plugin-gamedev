@@ -51,8 +51,6 @@ test("each carried skill has a description of 1 to 1024 characters with no angle
   }
 });
 
-test("the agent of the group names the router skill, which every session loads first", () => {
-  const agent = read("plugin/.claude/agents/gamedev.md");
-  assert.match(agent, /`router` skill/);
+test("the router is a carried skill that the souls preload first (souls.test.mjs checks each soul)", () => {
   assert.ok(list.includes("router"));
 });
