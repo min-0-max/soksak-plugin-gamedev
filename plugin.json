@@ -2,6 +2,7 @@
   "id": "gamedev",
   "name": "gamedev",
   "description": "The game-development skills of awesome-gamedev-agent-skills as a maker group of the agents plugin.",
+  "maker": "soksak",
   "dependencies": {
     "@soksak/plugin-agents": ">=0.0.5"
   },
