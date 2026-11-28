@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- G21: The CI and release workflows carry the build-machine skip lines, so the build machine skips the jobs a plugin lacks.
 - G20: The manifest test passes against the linked series plugin API, which declares the maker field; the pin bump stays held as G19.
 - F1250-6: `plugin.json` declares `maker` as `soksak`, the publisher of the release organisation.
 - Adds the repository: the pinned upstream source, its license and notice, the group contract and the checklist (G1).

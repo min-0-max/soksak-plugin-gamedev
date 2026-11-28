@@ -47,3 +47,18 @@ test("no workflow of this repository sets up Go", () => {
     assert.ok(!readFileSync(new URL(`.github/workflows/${name}`, root), "utf8").includes("setup-go"), `${name} sets up Go`);
   }
 });
+
+// The build machine reads the build-machine lines of a workflow and skips the job that a line names. A plugin is built and packed by its
+// release workflow and runs only inside the application, so the CI workflow skips the build and both workflows skip the smoke run.
+const lines = (name) => readFileSync(new URL(`.github/workflows/${name}`, root), "utf8").split("\n");
+const SKIP_BUILD = "# build-machine: skip build reason=the release workflow builds and packs the plugin";
+const SKIP_SMOKE = "# build-machine: skip smoke reason=a plugin runs only inside the application; the core window checks start it";
+
+test("the CI workflow skips the build and the smoke run of the build machine", () => {
+  assert.ok(lines("ci.yml").includes(SKIP_BUILD));
+  assert.ok(lines("ci.yml").includes(SKIP_SMOKE));
+});
+
+test("the release workflow skips the smoke run of the build machine", () => {
+  assert.ok(lines("release.yml").includes(SKIP_SMOKE));
+});

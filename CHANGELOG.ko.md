@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- G21: CI와 release workflow가 build-machine skip 줄을 가져서, build machine이 plugin에 없는 job을 건너뛴다.
 - G20: manifest 테스트가 maker 필드를 선언하는 연결된 series plugin API에 대해 통과한다. 고정 버전 올림은 G19로 보류한다.
 - F1250-6: `plugin.json`이 `maker`를 `soksak`으로 선언한다. 배포 조직의 publisher다.
 - 저장소를 추가합니다. 고정된 상류 원본, 라이선스와 고지, 그룹 계약, 체크리스트(G1)를 포함합니다.
