@@ -4,6 +4,7 @@
 
 이 저장소의 체크리스트입니다. 상태는 `[ ]` 대기, `[~]` 진행, `[o]` 완료, `[!]` 보류, `[-]` 종료입니다. 각 항목은 입력, 동작, 기대 결과를 적으며, 완료 항목의 결과에는 Red와 Green 근거를 적습니다.
 
+- [o] G23 — P1: package.json의 repository 필드는 registry가 요구하는 https 주소 https://github.com/min-0-max/soksak-plugin-gamedev로 저장소를 적는다. 입력: 필드가 npm 형식 git+https://github.com/min-0-max/soksak-plugin-gamedev.git였다. 동작: 필드는 https://github.com/min-0-max/soksak-plugin-gamedev를 담는다. 검증: make check 통과.
 - [o] F1250-6 — P1, core F1250을 따른다: `plugin.json`은 publisher `maker`를 `soksak`으로 선언한다. core plugin reader가 이를 요구한다. Red: 현재 core의 `validateManifest`가 HEAD의 manifest를 `plugin gamedev: maker is required`로 거부했다. Green: 변환된 manifest가 `validateManifest`를 통과한다.
 - [o] G1 — P0: 저장소는 원본을 커밋과 sha256으로 고정하고 라이선스와 고지를 담습니다. 입력: `release/upstream.json`, `LICENSE`, `NOTICE`. 동작: 고정값은 `gamedev-skills/awesome-gamedev-agent-skills`의 커밋과 릴리스 파일를 가리키며, 라이선스 파일은 상류 파일입니다. 기대: sha256이 고정값과 다른 릴리스 파일를 빌드가 거부하며, 메이커 폴더에 `LICENSE`와 `NOTICE`가 있습니다. 결과: `release/upstream.json`의 고정된 릴리스 파일이 빌드를 통과하며, `a release file whose sha256 differs from the pin is refused before anything is extracted` 테스트가 통과합니다. 빌드 테스트는 빌드가 없을 때 Red였고, 있을 때 10개 중 10개가 통과합니다.
 - [o] G2 — P0: 릴리스 빌드는 `release/skills.txt`의 스킬을 정확히 `plugin/.claude/skills/`에 담으며, 각 파일은 바이트 단위로 같습니다. 입력: 고정된 릴리스 파일 또는 테스트의 상류 레이아웃 픽스처. 동작: 빌드가 스킬 폴더를 파일과 함께 복사하고 그룹 모듈을 씁니다. 기대: 담긴 집합이 목록과 같고, 각 파일이 원본과 같으며, 스킬 집합이 다른 원본은 쓰기 전에 거부됩니다. 결과: Red 실행에서 빌드 테스트 10개가 `scripts/build-release.mjs`의 `ERR_MODULE_NOT_FOUND`로 실패했습니다. 빌드가 생긴 뒤 10개 중 10개가 통과했고, 고정된 빌드는 스킬 80개와 그룹 모듈을 썼습니다.

@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md)
 
+## Unreleased
+
+- G23: package.json의 repository 필드는 registry가 요구하는 https://github.com/min-0-max/soksak-plugin-gamedev 형식이다.
+
 ## 0.0.1
 
 - G22: gamedev plugin에 group 나열의 window 검사(e2e)와, 검사 release를 일회용 설정 폴더에 설치하는 make 목표 check-app이 생겼다.

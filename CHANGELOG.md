@@ -2,6 +2,10 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## Unreleased
+
+- G23: The package.json repository field is https://github.com/min-0-max/soksak-plugin-gamedev, the form that the registry requires.
+
 ## 0.0.1
 
 - G22: The gamedev plugin has the window check of its group listing (e2e) and the make target check-app that installs the check releases into a disposable configuration directory.
