@@ -1,5 +1,5 @@
 # gamedev plugin repository: the install, test, check and pack targets (docs/features.md).
-.PHONY: install test build check pack check-push check-session install-hooks
+.PHONY: install test build check pack check-push check-session check-app install-hooks
 
 # install acquires the locked dependencies; test, check and pack consume them without installing.
 install:
@@ -34,6 +34,16 @@ check-push:
 # with `claude setup-token`; it is a local check and is not part of make test (docs/features.md G15).
 check-session: build
 	node scripts/check-session.mjs
+
+# check-app runs the window check of e2e against the application (docs/features.md G22). It first installs the plugins of the check into
+# a disposable configuration directory through sok: gamedev from GAMEDEV_RELEASE (`make pack OUT=<folder>`), agents from AGENTS_RELEASE,
+# and terminal from TERMINAL_RELEASE with its sidecar from TERMINAL_SIDECAR_RELEASE. SOK is the sok of the application bundle. The checks
+# run only locally, because they need the application, and with a disposable HOME, because the application reads the HOME for its configuration.
+CHECK_WORK ?= $(TMPDIR)/soksak-gamedev-check
+check-app:
+	@test -n "$(SOK)" -a -n "$(GAMEDEV_RELEASE)" -a -n "$(AGENTS_RELEASE)" -a -n "$(TERMINAL_RELEASE)" -a -n "$(TERMINAL_SIDECAR_RELEASE)" || { echo "make check-app SOK=<sok> GAMEDEV_RELEASE=<tgz> AGENTS_RELEASE=<tgz> TERMINAL_RELEASE=<tgz> TERMINAL_SIDECAR_RELEASE=<tgz>" >&2; exit 2; }
+	node e2e/fixtures/install.mjs --sok "$(SOK)" --config-dir "$(CHECK_WORK)/config" --work "$(CHECK_WORK)" --plugin "$(GAMEDEV_RELEASE)" --plugin "$(AGENTS_RELEASE)" --plugin "$(TERMINAL_RELEASE)" --sidecar "$(TERMINAL_SIDECAR_RELEASE)"
+	SOKSAK_CONFIG_DIR="$(CHECK_WORK)/config" node --test --test-timeout=300000 e2e/
 
 # Sets this repository to use .githooks, which checks commit messages and records at commit time.
 install-hooks:

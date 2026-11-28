@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- G22: gamedev plugin에 group 나열의 window 검사(e2e)와, 검사 release를 일회용 설정 폴더에 설치하는 make 목표 check-app이 생겼다.
 - G21: CI와 release workflow가 build-machine skip 줄을 가져서, build machine이 plugin에 없는 job을 건너뛴다.
 - G20: manifest 테스트가 maker 필드를 선언하는 연결된 series plugin API에 대해 통과한다. 고정 버전 올림은 G19로 보류한다.
 - F1250-6: `plugin.json`이 `maker`를 `soksak`으로 선언한다. 배포 조직의 publisher다.
