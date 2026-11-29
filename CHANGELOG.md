@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- G22: `make check-app` runs the mygo application, the one in the sok bundle beside SOK, through SOKSAK_APP=mygo and SOKSAK_BINARY_MYGO, because the window checks open each application that these variables name and fail without them.
 - G23: The package.json repository field is https://github.com/min-0-max/soksak-plugin-gamedev, the form that the registry requires.
 
 ## 0.0.1

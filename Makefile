@@ -43,7 +43,7 @@ CHECK_WORK ?= $(TMPDIR)/soksak-gamedev-check
 check-app:
 	@test -n "$(SOK)" -a -n "$(GAMEDEV_RELEASE)" -a -n "$(AGENTS_RELEASE)" -a -n "$(TERMINAL_RELEASE)" -a -n "$(TERMINAL_SIDECAR_RELEASE)" || { echo "make check-app SOK=<sok> GAMEDEV_RELEASE=<tgz> AGENTS_RELEASE=<tgz> TERMINAL_RELEASE=<tgz> TERMINAL_SIDECAR_RELEASE=<tgz>" >&2; exit 2; }
 	node e2e/fixtures/install.mjs --sok "$(SOK)" --config-dir "$(CHECK_WORK)/config" --work "$(CHECK_WORK)" --plugin "$(GAMEDEV_RELEASE)" --plugin "$(AGENTS_RELEASE)" --plugin "$(TERMINAL_RELEASE)" --sidecar "$(TERMINAL_SIDECAR_RELEASE)"
-	SOKSAK_CONFIG_DIR="$(CHECK_WORK)/config" node --test --test-timeout=300000 e2e/
+	SOKSAK_APP=mygo SOKSAK_BINARY_MYGO="$(abspath $(dir $(SOK)))/sok-mygo" SOKSAK_CONFIG_DIR="$(CHECK_WORK)/config" node --test --test-timeout=300000 e2e/
 
 # Sets this repository to use .githooks, which checks commit messages and records at commit time.
 install-hooks:
