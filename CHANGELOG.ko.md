@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- G28: claude와 codex program을 시작하는 시험은 CI의 `make test`가 아니라 `make check-cli-sessions`에서 실행한다.
 - G27: checkout에 `origin/main`이 없는 첫 push에서 pre-push hook이 모든 commit을 검사한다.
 - G19: `@soksak/plugin-api`와 `@soksak/window-check`는 `maker` 필드를 가진 core v0.0.61에서 온다.
 - G26: `engines.soksak` 범위는 `^0.0.61`이다. core `0.0.60`이 `plugin.json`의 `maker` member를 거부하고, `0.0.61`이 이를 읽는 첫 core release이기 때문이다.
