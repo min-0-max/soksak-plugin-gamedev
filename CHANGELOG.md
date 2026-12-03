@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- G19: `@soksak/plugin-api` and `@soksak/window-check` come from core v0.0.61, which has the `maker` field.
 - G26: The `engines.soksak` range is `^0.0.61`, because core `0.0.60` refuses the `maker` member of `plugin.json` and `0.0.61` is the first core release that reads it.
 - G24: The window check's install fixture serves the registry build's GitHub releases API from the kit github-stub, so the build reads no network. The import needs kit 0.0.20, which the plugin pin moves to at the release.
 - G22: `make check-app` runs the check file with a disposable HOME folder under the work folder, because the check refuses to run while HOME is the home folder of the user.

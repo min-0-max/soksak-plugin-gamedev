@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- G19: `@soksak/plugin-api`와 `@soksak/window-check`는 `maker` 필드를 가진 core v0.0.61에서 온다.
 - G26: `engines.soksak` 범위는 `^0.0.61`이다. core `0.0.60`이 `plugin.json`의 `maker` member를 거부하고, `0.0.61`이 이를 읽는 첫 core release이기 때문이다.
 - G24: window check의 install fixture가 registry build의 GitHub releases API를 kit github-stub으로 제공한다. import에는 kit 0.0.20이 필요하며, plugin pin은 release 때 0.0.20으로 올라간다.
 - G22: `make check-app`은 검사 file을 work folder 아래의 일회용 HOME 폴더로 실행한다. 검사는 HOME이 사용자의 home 폴더이면 실행을 거부하기 때문이다.
