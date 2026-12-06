@@ -18,14 +18,17 @@ test("ci runs install, test, check and the pushed-range check on macOS, and no G
   assert.ok(!JSON.stringify(ci).includes("go test"), "ci.yml runs a Go command");
 });
 
-test("ci is reusable by the release workflow and runs on pull requests", () => {
+// A person starts the release (gh workflow run release.yml --ref main), and a push to main runs only ci.yml.
+test("ci runs on a push to main and on pull requests, and is reusable by the release workflow", () => {
   const ci = workflow("ci.yml");
-  assert.deepEqual(Object.keys(ci.on).sort(), ["pull_request", "workflow_call"]);
+  assert.deepEqual(Object.keys(ci.on).sort(), ["pull_request", "push", "workflow_call"]);
+  assert.deepEqual(ci.on.push, { branches: ["main"] });
+  assert.match(readFileSync(new URL(".github/workflows/ci.yml", root), "utf8"), /github\.event_name == 'push' && github\.event\.before/, "the pushed range step must run only on a push or a pull request");
 });
 
-test("release runs the checks, decides with sok-check release, and packs and publishes only from main", () => {
+test("a person starts the release, which runs the checks, decides with sok-check release, and packs and publishes only from main", () => {
   const release = workflow("release.yml");
-  assert.deepEqual(release.on, { push: { branches: ["main"] } });
+  assert.deepEqual(release.on, { workflow_dispatch: null }, "release.yml must start only on workflow_dispatch");
   assert.equal(release.jobs.checks.uses, "./.github/workflows/ci.yml");
   assert.deepEqual(runs(release.jobs.gate), ["make install", "pnpm exec sok-check release package.json docs/features.md"]);
   assert.equal(release.jobs.release.needs, "gate");
