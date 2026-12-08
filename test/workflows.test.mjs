@@ -18,11 +18,10 @@ test("ci runs install, test, check and the pushed-range check on macOS, and no G
   assert.ok(!JSON.stringify(ci).includes("go test"), "ci.yml runs a Go command");
 });
 
-// A person starts the release (gh workflow run release.yml --ref main), and a push to main runs only ci.yml.
-test("ci runs on a push to main and on pull requests, and is reusable by the release workflow", () => {
+// A person starts the release (gh workflow run release.yml --ref main), and a push to main runs no workflow.
+test("ci starts only on a dispatch or a call of the release workflow", () => {
   const ci = workflow("ci.yml");
-  assert.deepEqual(Object.keys(ci.on).sort(), ["pull_request", "push", "workflow_call"]);
-  assert.deepEqual(ci.on.push, { branches: ["main"] });
+  assert.deepEqual(Object.keys(ci.on).sort(), ["workflow_call", "workflow_dispatch"]);
   assert.match(readFileSync(new URL(".github/workflows/ci.yml", root), "utf8"), /github\.event_name == 'push' && github\.event\.before/, "the pushed range step must run only on a push or a pull request");
 });
 

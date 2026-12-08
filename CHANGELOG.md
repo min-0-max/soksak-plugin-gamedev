@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- G30: A push to main and a pull request start no workflow; a person runs the checks with `gh workflow run ci.yml -R min-0-max/soksak-plugin-gamedev --ref main`, and a release runs them through `release.yml`.
 - G29: A push to main runs only the checks; a person starts a release with `gh workflow run release.yml -R min-0-max/soksak-plugin-gamedev --ref main`.
 - G28: The tests that start the claude and codex programs run in `make check-cli-sessions`, not in `make test` of CI.
 - G27: The pre-push hook checks every commit of the first push, when the checkout has no `origin/main`.
